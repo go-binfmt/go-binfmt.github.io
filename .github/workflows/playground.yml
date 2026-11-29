@@ -113,6 +113,8 @@ jobs:
           python3 playground/browsertest/serve.py "$RUNNER_TEMP/site" "$RUNNER_TEMP/port" &
           for _ in $(seq 50); do [ -s "$RUNNER_TEMP/port" ] && break; sleep 0.1; done
           node playground/browsertest/drive.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/shots"
+          # negative control: a browser forced never to close must end the driver with exit 3
+          node playground/browsertest/selftest.cjs "http://127.0.0.1:$(cat "$RUNNER_TEMP/port")/playground/" "$RUNNER_TEMP/shots-selftest"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -216,10 +216,36 @@ async function run(theme) {
   await page.screenshot({ path: path.join(out, `pg-${theme}-phone.png`) });
 
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
-  await browser.close();
+  await closeBrowser(browser);
+}
+
+// A browser that does not close is a driver that never ends, and a driver that
+// never ends gates nothing (the live run once printed 104 PASS and hung). So
+// close is bounded, a browser that outlives the bound is killed, and that is
+// itself a failure (exit 3), as is the watchdog below.
+//   exit 0  ALL PASS      exit 1  some check FAILED      exit 3  the driver hung
+// DRIVE_HANG_AT_CLOSE=1 makes close never return: the negative control in
+// selftest.cjs.
+const CLOSE_MS = Number(process.env.DRIVE_CLOSE_MS) || 30000;
+const WATCHDOG_MS = Number(process.env.DRIVE_WATCHDOG_MS) || 600000;
+function hung(why) { console.log("HUNG: " + why); process.exit(3); }
+
+async function closeBrowser(browser) {
+  const proc = browser.process();
+  const closing = process.env.DRIVE_HANG_AT_CLOSE ? new Promise(() => {})
+    : Promise.all((await browser.pages()).map(p => p.close({ runBeforeUnload: false }).catch(() => {}))).then(() => browser.close());
+  let timer;
+  const timeout = new Promise(r => { timer = setTimeout(() => r("timeout"), CLOSE_MS); });
+  const done = await Promise.race([closing.then(() => "closed", () => "closed"), timeout]);
+  clearTimeout(timer);
+  if (done === "timeout") {
+    if (proc) proc.kill("SIGKILL");
+    hung(`the browser did not close within ${CLOSE_MS} ms and was killed`);
+  }
 }
 
 (async () => {
+  setTimeout(() => hung(`the run exceeded ${WATCHDOG_MS} ms`), WATCHDOG_MS).unref();
   for (const t of ["light", "dark"]) await run(t);
   console.log(failures ? `FAILURES: ${failures}` : "ALL PASS");
   process.exit(failures ? 1 : 0);
