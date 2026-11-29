@@ -2,3 +2,6 @@ public/
 resources/
 .hugo_build.lock
 .DS_Store
+# Built by the deploy and by the playground workflow from playground/, never
+# committed: a compiled wasm is a build artifact nobody rebuilds.
+static/playground/playground.wasm

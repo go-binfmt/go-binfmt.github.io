@@ -55,6 +55,16 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+
+      # The playground's wasm is built FRESH from playground/ on every run and
+      # never committed: a compiled wasm is not byte-reproducible across
+      # machines, so a committed copy is a build artifact nobody rebuilds.
+      - name: Build the playground wasm
+        working-directory: playground
+        env:
+          GOWORK: "off"
+        run: GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../static/playground/playground.wasm ./cmd/playground-wasm
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
@@ -63,6 +73,9 @@ jobs:
         env:
           HUGO_ENVIRONMENT: production
           HUGO_ENV: production
+          # Cache-busts the playground wasm: each deploy is a new URL, so a
+          # cached copy can only ever be the bytes this deploy built.
+          HUGO_PARAMS_WASMSHA: ${{ github.sha }}
         run: |
           hugo \
             --gc \
