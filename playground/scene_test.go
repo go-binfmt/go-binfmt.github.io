@@ -185,6 +185,46 @@ func TestDeepestWithoutAChildUnderThePoint(t *testing.T) {
 	}
 }
 
+// recorder stands in for the widget under a press, keeping what it is sent.
+type recorder struct {
+	toolkit.Widget
+	got []toolkit.Event
+}
+
+func (r *recorder) OnEvent(e toolkit.Event) { r.got = append(r.got, e) }
+
+func TestADragGoesToThePressedWidgetOnly(t *testing.T) {
+	_, s := newScene(t)
+	r := &recorder{}
+	s.pressed, s.pressedBounds = r, toolkit.Rect{X: 10, Y: 20, W: 50, H: 50}
+	s.Move(15, 27)
+	if len(r.got) != 1 || r.got[0].Kind != toolkit.EventMouseDrag || r.got[0].X != 5 || r.got[0].Y != 7 {
+		t.Fatalf("drag not delivered relative to the pressed widget: %+v", r.got)
+	}
+	if !s.Release(30, 40) || s.pressed != nil {
+		t.Fatal("release must end the press")
+	}
+	if len(r.got) != 2 || r.got[1].Kind != toolkit.EventMouseUp || r.got[1].X != 20 || r.got[1].Y != 20 {
+		t.Fatalf("mouse-up not delivered relative to the pressed widget: %+v", r.got)
+	}
+	s.Move(15, 27) // nothing pressed now: hover, not a drag to the old widget
+	if len(r.got) != 2 {
+		t.Fatalf("a hover reached the released widget: %+v", r.got)
+	}
+}
+
+func TestAPressCapturesTheLeafUnderThePointer(t *testing.T) {
+	_, s := newScene(t)
+	x, y := centre(s.Rects()["inDetail"])
+	s.Click(x, y)
+	if s.pressed == nil || s.pressed == toolkit.Widget(s.body) {
+		t.Fatalf("pressed %T, want the leaf under the pointer", s.pressed)
+	}
+	if s.pressedBounds != s.pressed.Bounds() || !s.pressedBounds.Contains(x, y) {
+		t.Fatalf("bounds %+v do not belong to the pressed widget", s.pressedBounds)
+	}
+}
+
 func TestRenderRows(t *testing.T) {
 	got := RenderRows([]Row{{0, "root", StatusNone}, {1, "a", StatusNone}, {2, "b", StatusOK}})
 	if got != "root\n  - a\n    - b\n" {
