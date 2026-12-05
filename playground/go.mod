@@ -3,7 +3,7 @@ module github.com/go-binfmt/go-binfmt.github.io/playground
 go 1.27.4
 
 require (
-	github.com/go-binfmt/fwimg v0.9.5
+	github.com/go-binfmt/fwimg v0.10.0
 	github.com/go-opentype/fonts v0.14.0
 	github.com/go-widgets/mvvm v0.15.0
 	github.com/go-widgets/mvvmtk v0.16.0
