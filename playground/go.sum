@@ -7,8 +7,8 @@ github.com/go-binfmt/elfpatch v0.6.2 h1:XS4Pk55bbbmifNYG2MWV8Y3z9865pDnQIUssYfIY
 github.com/go-binfmt/elfpatch v0.6.2/go.mod h1:Po5QPe+Ti+XnEt5NEctEJZbbUxgMP4AhWAxrUVnjocI=
 github.com/go-binfmt/fdt v0.1.2 h1:oV7n054Vb+f5VsKhObAeaTsQczpKxiMjdV2utm80Wq8=
 github.com/go-binfmt/fdt v0.1.2/go.mod h1:ajBnc4VRX+ly2NmKW5MrQF9BlvzzPtHCu+sEkchqATg=
-github.com/go-binfmt/fwimg v0.11.0 h1:Gn6pa+bFcpif+HOUhFOhpcTtj4Z3zMc9jbF3l+MG+yw=
-github.com/go-binfmt/fwimg v0.11.0/go.mod h1:V1wSavYxPNipDlXTUHg4GLbHtVuf+2sc4yZhbu2TEAk=
+github.com/go-binfmt/fwimg v0.11.1 h1:1QiR3mo8aXMrVBGm9B1IIOKP0yoNjA+s17Y1lKKeyUo=
+github.com/go-binfmt/fwimg v0.11.1/go.mod h1:QAfRbzIP1mXzkf6Oly/1ISuBu0x0orJ4uPWbgKx7CQY=
 github.com/go-compressions/appleoracle v0.3.0 h1:hNdRkdAFDOtbypzcuray4wtER3pWghRFkl/Ygck3r6s=
 github.com/go-compressions/appleoracle v0.3.0/go.mod h1:oKtBkLzNNzAMRv1EpgO0v22V662XXSf0FkhE46j3OtY=
 github.com/go-compressions/lz4 v0.7.0 h1:N0KE8YTwLxe9pmIX9HyuE0CHkI5Xl7b4t/kjQf9KheI=
